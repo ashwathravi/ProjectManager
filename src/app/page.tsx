@@ -1,6 +1,8 @@
 "use client"
 
 import { useState, useEffect } from 'react'
+import { useAuth } from '@/hooks/useAuth'
+import { LandingPage } from '@/components/landing-page'
 import { Project, Task, ProjectStatus, TaskPriority, TaskStatus } from '@/types/project'
 import { DraggableProjects } from '@/components/draggable-projects'
 import { ExportImport } from '@/components/export-import'
@@ -14,9 +16,20 @@ import { TaskDialog } from '@/components/task-dialog'
 import { ViewSwitcher, ViewMode } from '@/components/view-switcher'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { Plus } from 'lucide-react'
+import { Plus, LogOut } from 'lucide-react'
 
 export default function Home() {
+  const { isAuthenticated, isLoading } = useAuth()
+  
+  // Show landing page if not authenticated or still loading
+  if (isLoading || !isAuthenticated) {
+    return <LandingPage />
+  }
+  
+  return <AuthenticatedApp />
+}
+
+function AuthenticatedApp() {
   const [projects, setProjects] = useState<Project[]>([])
   const [tasks, setTasks] = useState<Task[]>([])
   const [currentView, setCurrentView] = useState<ViewMode>('kanban')
@@ -214,13 +227,23 @@ export default function Home() {
               <h1 className="text-3xl font-bold text-gray-900">Project Management Board</h1>
               <p className="text-gray-600 mt-2">Visualize your quarterly projects and tasks</p>
             </div>
-            <Button 
-              onClick={handleAddProject}
-              className="flex items-center gap-2 self-start"
-            >
-              <Plus className="h-4 w-4" />
-              Add Project
-            </Button>
+            <div className="flex items-center gap-2 self-start">
+              <Button 
+                onClick={handleAddProject}
+                className="flex items-center gap-2"
+              >
+                <Plus className="h-4 w-4" />
+                Add Project
+              </Button>
+              <Button 
+                onClick={() => window.location.href = '/api/logout'}
+                variant="outline"
+                className="flex items-center gap-2"
+              >
+                <LogOut className="h-4 w-4" />
+                Log Out
+              </Button>
+            </div>
           </div>
         </header>
 
